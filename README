@@ -1,0 +1,88 @@
+# Networking Lab: See It, Don't Just Memorize It
+
+Five hands-on Python demos for teaching the OSI model, buffer overflow, flow control, congestion control and the TCP handshake. Everything runs on one computer, in a terminal, with **no packages to install** (standard library only).
+
+**Author:** Frank Karani 
+
+## Quick start
+
+```bash
+cd network-lab (any kind of directory which you have you can use it)
+python3 run_lab.py          # menu with all demos
+# or run any demo directly:
+python3 01_osi_journey.py
+```
+
+Each demo pauses between steps. **Press Enter** to move on, which makes it easy to talk over each step. Add `--fast` to skip the pauses and animation.
+
+## The demos
+
+| # | File | What students see |
+|---|---|---|
+| 1 | `01_osi_journey.py` | One message wrapped through layers 7 to 1 with **real Ethernet, IPv4 and TCP headers** (real checksums and CRC), then carried through a **hub, switch, router and application gateway**, then unwrapped at the receiver. A final table shows that MAC addresses change at each router hop while IP addresses stay the same. |
+| 2 | `02_buffer_overflow.py` | **Part A:** a tick-by-tick simulation of a receiver buffer filling up and dropping packets, plus the wasted retransmissions. **Part B:** a *real* overflow of your operating system's UDP buffer on localhost, where the sender fires a burst and most datagrams are silently lost (on Linux it also reads the kernel's own drop counter). |
+| 3 | `03_flow_control.py` | **A:** Stop-and-Wait vs Sliding Window utilisation. **B:** an advertised window (`rwnd`) with a busy application causing a **zero window** and window probes, with zero drops. **C:** a *real* TCP connection where the server refuses to read and the OS blocks the sender. |
+| 4 | `04_congestion_control.py` | **1:** slow start and congestion avoidance with ASCII `cwnd` charts for **Tahoe vs Reno** (the sawtooth). **2:** two senders converge to a **fair share** with AIMD. **3:** a toy model of **congestion collapse** when nobody backs off. |
+| 5 | `05_tcp_handshake.py` | **1:** "mini-TCP", two programs exchanging real packets with SEQ/ACK numbers and flags, with every state change (LISTEN, SYN_RCVD, ESTABLISHED, FIN_WAIT, TIME_WAIT, CLOSED). Add `--lose-synack` to watch a retransmission. **2:** the real OS handshake, and on Linux with root, the **real SYN / SYN-ACK / ACK / FIN packets captured from the loopback interface**. |
+
+## Suggested 2-hour session
+
+| Time | Activity |
+|---|---|
+| 0:00 | Demo 1 (OSI journey). Ask students to predict what the router changes before you press Enter. |
+| 0:25 | Demo 5 (handshake). Run it normally, then again with `--lose-synack`. |
+| 0:45 | Demo 2 (buffer overflow). Let students change `--buffer`, `--send` and `--read`. |
+| 1:05 | Demo 3 (flow control). Compare part B with demo 2 using the same numbers. |
+| 1:25 | Demo 4 (congestion control). Ask: "Why does Reno stay higher than Tahoe?" |
+| 1:50 | Wrap-up: flow control protects the **receiver**, congestion control protects the **network**. |
+
+## Try these experiments
+
+```bash
+# Smaller buffer or faster sender means more waste
+python3 02_buffer_overflow.py --part a --buffer 4 --send 6 --read 1
+
+# Same numbers with flow control: nothing is dropped
+python3 03_flow_control.py --part b --buffer 4 --send 6 --read 1
+
+# Longer stall of the receiving application means a longer zero window
+python3 03_flow_control.py --part b --stall-from 4 --stall-to 12
+
+# Bigger link, longer run, and a timeout injected at round 30
+python3 04_congestion_control.py --part 1 --capacity 60 --rounds 70 --timeout-round 30
+
+# Lost SYN-ACK
+python3 05_tcp_handshake.py --part 1 --lose-synack
+```
+
+## Discussion questions
+
+1. In demo 1, which values changed at the router and which stayed the same? Why?
+2. In demo 2, why did the sender's retransmissions make things worse?
+3. In demo 3, what happens to the sender while `rwnd = 0`? Why does it still send probes?
+4. In demo 4, why does a timeout hurt more than 3 duplicate ACKs?
+5. In demo 4 part 2, what would happen if flows used "add 1 / subtract 1" instead of "halve"?
+6. In demo 5, why do SYN and FIN each consume one sequence number?
+
+## Platform notes
+
+- **Colours:** shown automatically in terminals that support them. Set `NO_COLOR=1` to turn them off.
+- **Demo 2 part B and demo 3 part C** use real OS socket buffers. Exact byte counts differ between Linux, Windows and macOS because each system sizes and auto-tunes buffers differently. The behaviour (loss, back-pressure) is the same.
+- **Demo 5 part 2 packet capture** needs **Linux and root**: `sudo python3 05_tcp_handshake.py --part 2`. Without that, the demo still runs and prints how to see the same packets with `tcpdump` or Wireshark (capture on the loopback interface, filter `tcp.port == <port>`).
+- Everything uses `127.0.0.1` only. Nothing leaves your computer.
+
+## About "buffer overflow"
+
+Demo 2 shows the **networking** kind: a queue runs out of space and new packets are dropped. It is different from the **security** vulnerability where a program writes past the end of a memory buffer, even though they share a name.
+
+## Files
+
+```
+labutil.py                 shared helpers (colours, hex dump, checksum)
+run_lab.py                 menu launcher
+01_osi_journey.py          OSI layers and interconnection devices
+02_buffer_overflow.py      receiver buffer overflow
+03_flow_control.py         sliding window, rwnd, zero window
+04_congestion_control.py   slow start, Tahoe/Reno, AIMD, collapse
+05_tcp_handshake.py        three-way handshake and four-way close
+```
