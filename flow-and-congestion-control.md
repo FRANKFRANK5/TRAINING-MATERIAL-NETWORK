@@ -1,6 +1,6 @@
 # Flow Control and Congestion Control in Computer Networks
 
-A teaching guide covering how networks keep senders, receivers and the links between them from being overwhelmed.
+This is the guide which help us on  how networks keep senders, receivers and the links between them from being overwhelmed.
 
 **Author:** Frank Karani (4PP3X)
 **Level:** Beginner to intermediate
@@ -43,7 +43,7 @@ A teaching guide covering how networks keep senders, receivers and the links bet
 
 ## 1. Learning Objectives
 
-By the end of this session, students should be able to:
+By the end of this session, we should be able to understand the following:
 
 - Explain what flow control is and why a receiver needs it.
 - Describe Stop-and-Wait, Sliding Window, credit-based and rate-based flow control, and compare them.
